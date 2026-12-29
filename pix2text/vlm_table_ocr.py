@@ -45,6 +45,8 @@ class VlmTableOCR(object):
     def __init__(
         self,
         vlm=None,
+        resized_shape: int = 768,
+        auto_resize: bool = True,
         **kwargs,
     ):
         """
@@ -52,12 +54,16 @@ class VlmTableOCR(object):
 
         Args:
             vlm: Vision Language Model instance for table recognition
+            resized_shape: Default resize target for table crops
+            auto_resize: Whether to resize large table crops by default
             **kwargs: Additional parameters
         """
         if vlm is None:
             raise ValueError("vlm must be provided")
 
         self.vlm = vlm
+        self.resized_shape = resized_shape
+        self.auto_resize = auto_resize
 
     @classmethod
     def from_config(
@@ -135,13 +141,10 @@ class VlmTableOCR(object):
 
         # Process with VLM
         try:
-            vlm_result = self.vlm(
-                img_path=img,
-                prompt=prompt,
-                auto_resize=True,
-                resized_shape=kwargs.get("resized_shape", 768),
-                **kwargs,
-            )
+            kwargs.pop("save_analysis_res", None)
+            kwargs.setdefault("auto_resize", self.auto_resize)
+            kwargs.setdefault("resized_shape", self.resized_shape)
+            vlm_result = self.vlm(img_path=img, prompt=prompt, **kwargs)
 
             markdown_text = vlm_result.get("text", "")
 

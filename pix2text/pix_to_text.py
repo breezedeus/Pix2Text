@@ -98,12 +98,7 @@ def prepare_table_ocr_engine(
 
         assert "model_name" in table_config, "VlmTableOCR requires model_name"
         assert "api_key" in table_config, "VlmTableOCR requires api_key"
-        table_ocr = VlmTableOCR.from_config(
-            model_name=table_config["model_name"],
-            api_key=table_config["api_key"],
-            api_base=table_config.get("api_base"),
-            **kwargs,
-        )
+        table_ocr = VlmTableOCR.from_config(configs=table_config, **kwargs)
     else:
         raise ValueError(f'Unsupported table OCR: {kls}')
     return table_ocr
@@ -395,6 +390,8 @@ class Pix2Text(object):
             img0 = read_img(img, return_type='Image')
 
         page_id = page_id or str(page_number)
+        # Keep page defaults from overriding the table engine's resize settings.
+        table_options = kwargs.copy()
         kwargs['embed_sep'] = kwargs.get('embed_sep', (' $', '$ '))
         kwargs['isolated_sep'] = kwargs.get('isolated_sep', ('$$\n', '\n$$'))
         kwargs['line_sep'] = kwargs.get('line_sep', '\n')
@@ -475,11 +472,10 @@ class Pix2Text(object):
                 save_analysis_res = (
                     debug_dir / f'{_id}-{image_type.name}.png' if debug_dir else None
                 )
-                table_kwargs = deepcopy(kwargs)
+                table_kwargs = deepcopy(table_options)
                 table_kwargs['save_analysis_res'] = save_analysis_res
                 _out = self.table_ocr.recognize(
                     crop_patch,
-                    out_cells=True,
                     out_markdown=True,
                     out_html=True,
                     **table_kwargs,
