@@ -35,7 +35,7 @@ class Pix2TextResponse(BaseModel):
 async def ocr(
     image: UploadFile,
     file_type: str = Form(default='text_formula'),
-    resized_shape: int = Form(default=768),
+    resized_shape: int = Form(default=768, ge=2),
     embed_sep: str = Form(default=' $,$ '),
     isolated_sep: str = Form(default='$$\n, \n$$'),
 ) -> Dict[str, Any]:

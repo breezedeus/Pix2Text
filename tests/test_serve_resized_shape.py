@@ -33,11 +33,12 @@ def test_resized_shape_as_integer(monkeypatch, upload, data, expected):
     assert engine.recognize.call_args.kwargs["resized_shape"] == expected
 
 
-def test_invalid_resized_shape_is_rejected_before_ocr(monkeypatch, upload):
+@pytest.mark.parametrize("value", ["abc", "0", "-1", "1"])
+def test_invalid_resized_shape_is_rejected_before_ocr(monkeypatch, upload, value):
     engine = Mock()
     monkeypatch.setattr(serve, "P2T", engine, raising=False)
     with TestClient(serve.app, raise_server_exceptions=False) as client:
-        response = client.post("/pix2text", files=upload, data={"resized_shape": "abc"})
+        response = client.post("/pix2text", files=upload, data={"resized_shape": value})
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "resized_shape"]
