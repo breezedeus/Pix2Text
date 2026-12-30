@@ -35,7 +35,7 @@ class Pix2TextResponse(BaseModel):
 async def ocr(
     image: UploadFile,
     file_type: str = Form(default='text_formula'),
-    resized_shape: str = Form(default=768),
+    resized_shape: int = Form(default=768, ge=2),
     embed_sep: str = Form(default=' $,$ '),
     isolated_sep: str = Form(default='$$\n, \n$$'),
 ) -> Dict[str, Any]:
@@ -53,7 +53,7 @@ async def ocr(
     isolated_sep = isolated_sep.split(',')
     # use_analyzer = use_analyzer.lower() != 'false' if isinstance(use_analyzer, str) else use_analyzer
 
-    params = dict(resized_shape=int(resized_shape), return_text=True)
+    params = dict(resized_shape=resized_shape, return_text=True)
     if len(embed_sep) == 2:
         params['embed_sep'] = embed_sep
     if len(isolated_sep) == 2:
