@@ -81,7 +81,7 @@ def prepare_table_ocr_engine(
     text_formula_ocr: Optional[TextFormulaOCR] = None,
     **kwargs,
 ):
-    table_config = table_config or {}
+    table_config = dict(table_config or {})
     kls = table_config.pop('model_type', 'TableOCR')
     if kls == 'TableOCR':
         if text_formula_ocr is None:

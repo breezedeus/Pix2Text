@@ -30,6 +30,22 @@ def test_table_resize_options(options, expected):
     assert vlm.call_args.kwargs["auto_resize"] is options.get("auto_resize", True)
 
 
+def test_table_config_can_be_reused():
+    config = {
+        "model_type": "VlmTableOCR",
+        "model_name": "openai/test",
+        "api_key": "test-key",
+        "resized_shape": 512,
+        "auto_resize": False,
+    }
+    for _ in range(2):
+        table = prepare_table_ocr_engine(config, device="cpu")
+        assert isinstance(table, VlmTableOCR)
+        assert table.resized_shape == 512
+        assert table.auto_resize is False
+    assert config["model_type"] == "VlmTableOCR"
+
+
 @pytest.mark.parametrize("options, expected", [({}, 24), ({"resized_shape": 32}, 32)])
 def test_recognize_page_keeps_vlm_table_markdown(monkeypatch, options, expected):
     layout = Mock()
